@@ -1,0 +1,15 @@
+# GitHub Pages settings. Used only when Pages is turned on for this repository
+# (Settings -> Pages -> Deploy from branch: main, / (root)).
+title: DAX Best Practices for Power BI
+description: >-
+  Copy-paste DAX patterns for Power BI with the edge cases already handled:
+  blanks, negative values, large numbers and rounding.
+author: Mostafa Tabiefar
+lang: en
+image: /assets/social-preview.png
+theme: jekyll-theme-cayman
+plugins:
+  - jekyll-seo-tag
+  - jekyll-sitemap
+kramdown:
+  parse_block_html: true   # render Markdown inside the centered <div> blocks of the READMEs
