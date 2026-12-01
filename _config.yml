@@ -6,7 +6,11 @@ description: >-
   blanks, negative values, large numbers and rounding.
 author: Mostafa Tabiefar
 lang: en
-image: /assets/social-preview.png
+defaults:
+  - scope:
+      path: ""
+    values:
+      image: /assets/social-preview.png   # og:image / twitter:image for every page
 theme: jekyll-theme-cayman
 plugins:
   - jekyll-seo-tag
