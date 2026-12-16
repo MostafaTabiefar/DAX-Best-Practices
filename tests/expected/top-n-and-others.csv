@@ -1,0 +1,35 @@
+Product[Product],[Is total],[Sales],[Rank],[Dense],[Wrong],[No blank check]
+"Laptop",False,487200,1,1,1,1
+"Monitor",False,60000,2,2,1,2
+"Headset",False,36270,3,3,1,3
+"Webcam",False,36270,3,3,1,3
+"Smart Speaker",False,28800,5,4,1,5
+"Keyboard",False,24300,6,5,1,6
+"DVD Drive",False,4200,7,6,1,7
+"Cable",False,4050,8,7,1,8
+"Docking Station",False,(blank),(blank),(blank),1,9
+(blank),True,681090,(blank),(blank),1,1
+
+Product[Category],Product[Product],[Sales],[In category]
+"Accessories","Webcam",36270,1
+"Accessories","Keyboard",24300,2
+"Accessories","DVD Drive",4200,3
+"Accessories","Cable",4050,4
+"Audio","Headset",36270,1
+"Audio","Smart Speaker",28800,2
+"Computers","Laptop",487200,1
+"Computers","Monitor",60000,2
+
+Product Label[Product],Product Label[Sort Order],[Is total],[Sales]
+"Laptop",1,False,487200
+"Monitor",1,False,60000
+"Headset",1,False,36270
+"Others",2,False,97620
+(blank),(blank),True,681090
+
+Product Label[Product],Product Label[Sort Order],[Is total],[Sales]
+"Webcam",1,False,36270
+"Keyboard",1,False,24300
+"DVD Drive",1,False,4200
+"Others",2,False,4050
+(blank),(blank),True,68820

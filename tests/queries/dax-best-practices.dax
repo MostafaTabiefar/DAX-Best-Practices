@@ -1,0 +1,86 @@
+MEASURE Sales[Sales With Zero] = [Sales Amount] + 0
+MEASURE Sales[Median SUMMARIZE] = MEDIANX ( SUMMARIZE ( Sales, 'Date'[Date], "@Customers", DISTINCTCOUNT ( Sales[Customer Key] ) ), [@Customers] )
+MEASURE Sales[Median VALUES] = MEDIANX ( VALUES ( Sales[Date] ), CALCULATE ( DISTINCTCOUNT ( Sales[Customer Key] ) ) )
+MEASURE Sales[Sales Old] = CALCULATE ( [Sales Amount], FILTER ( Sales, Sales[Quantity] = 3 ) )
+MEASURE Sales[Sales New] = CALCULATE ( [Sales Amount], KEEPFILTERS ( Sales[Quantity] = 3 ) )
+
+-- Rules 1 and 2
+EVALUATE
+ROW (
+    "Average of ratios", [Average Price (Avoid)],
+    "Ratio of totals", [Average Price],
+    "DIVIDE by zero is blank", ISBLANK ( DIVIDE ( 1, 0 ) ),
+    "Two lines, average of ratios", AVERAGEX ( { ( 1200, 1 ), ( 990, 99 ) }, DIVIDE ( [Value1], [Value2] ) ),
+    "Two lines, ratio of totals", DIVIDE ( SUMX ( { ( 1200, 1 ), ( 990, 99 ) }, [Value1] ), SUMX ( { ( 1200, 1 ), ( 990, 99 ) }, [Value2] ) )
+)
+
+-- Rule 3: number of rows in a table of products by customer
+EVALUATE
+ROW (
+    "Rows with blank", COUNTROWS ( FILTER ( CROSSJOIN ( VALUES ( 'Product'[Product] ), VALUES ( Customer[Customer] ) ), NOT ISBLANK ( [Sales Amount] ) ) ),
+    "Rows with + 0", COUNTROWS ( FILTER ( CROSSJOIN ( VALUES ( 'Product'[Product] ), VALUES ( Customer[Customer] ) ), NOT ISBLANK ( [Sales With Zero] ) ) )
+)
+
+-- Rule 4
+EVALUATE
+CALCULATETABLE (
+    ROW ( "= 0", [Sales Amount] = 0, "== 0", [Sales Amount] == 0, "ISBLANK", ISBLANK ( [Sales Amount] ), "< 100", [Sales Amount] < 100 ),
+    'Product'[Product] = "Docking Station"
+)
+
+-- Rules 5, 6 and 13
+EVALUATE
+SUMMARIZECOLUMNS (
+    'Date'[Year],
+    "Sales", [Sales Amount],
+    "Wrong", [Sales 2024 (Wrong)],
+    "Right", [Sales 2024],
+    "Status", [Sales Status]
+)
+ORDER BY 'Date'[Year]
+
+EVALUATE
+SUMMARIZECOLUMNS (
+    'Product'[Category],
+    "Sales", [Sales Amount],
+    "Overwrites", [Audio Sales (Overwrites)],
+    "Keeps", [Audio Sales]
+)
+ORDER BY 'Product'[Category]
+
+-- Rule 12: the same result by category and month
+EVALUATE
+ROW (
+    "Median differences",
+    COUNTROWS ( FILTER ( SUMMARIZECOLUMNS ( 'Product'[Category], 'Date'[Year Month], "@Old", [Median SUMMARIZE], "@New", [Median VALUES] ), NOT ( [@Old] == [@New] ) ) ) + 0,
+    "Median total", [Median VALUES],
+    "MEDIANX counts blanks", ISBLANK ( MEDIANX ( { BLANK (), BLANK (), BLANK (), 4, 6 }, [Value] ) ),
+    "AVERAGEX skips blanks", AVERAGEX ( { BLANK (), BLANK (), BLANK (), 4, 6 }, [Value] )
+)
+
+-- Rule 9, with the comparison query of "How to test a change": no rows expected
+EVALUATE
+FILTER (
+    SUMMARIZECOLUMNS ( 'Date'[Date], 'Product'[Product], "Old", [Sales Old], "New", [Sales New] ),
+    NOT ( [Old] == [New] )
+)
+
+-- Rule 15
+EVALUATE ROW ( "FORMAT of blank is blank", ISBLANK ( FORMAT ( BLANK (), "#,0" ) ) )
+
+-- Rule 10: same result when a row has quantity 0. Rule 11: duplicate rows are counted twice
+EVALUATE
+VAR Lines = SELECTCOLUMNS ( { ( 10, 2 ), ( 20, 0 ), ( 30, 3 ) }, "@Amount", [Value1], "@Quantity", [Value2] )
+RETURN
+    ROW (
+        "DIVIDE", SUMX ( Lines, DIVIDE ( [@Amount], [@Quantity] ) ),
+        "Slash", SUMX ( FILTER ( Lines, [@Quantity] <> 0 ), [@Amount] / [@Quantity] ),
+        "Duplicates, columns", SUMX ( Duplicates, Duplicates[Units] ),
+        "Duplicates, measure", SUMX ( Duplicates, CALCULATE ( SUM ( Duplicates[Units] ) ) )
+    )
+
+EVALUATE
+ROW (
+    "DIVIDE per row", SUMX ( Sales, DIVIDE ( Sales[Amount], Sales[Quantity] ) ),
+    "Slash per row", CALCULATE ( SUMX ( Sales, Sales[Amount] / Sales[Quantity] ), KEEPFILTERS ( Sales[Quantity] <> 0 ) )
+)

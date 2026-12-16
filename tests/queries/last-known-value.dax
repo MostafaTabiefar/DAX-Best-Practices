@@ -1,0 +1,26 @@
+MEASURE Sales[Plain Sum] = SUM ( Inventory[Units] )
+MEASURE Sales[With LASTDATE] = CALCULATE ( SUM ( Inventory[Units] ), LASTDATE ( 'Date'[Date] ) )
+MEASURE Sales[Average Stock] = AVERAGEX ( VALUES ( Inventory[Date] ), CALCULATE ( SUM ( Inventory[Units] ) ) )
+
+EVALUATE
+SUMMARIZECOLUMNS (
+    ROLLUPADDISSUBTOTAL ( 'Product'[Product], "Is total" ),
+    TREATAS ( { "2025-08" }, 'Date'[Year Month] ),
+    "Sum", [Plain Sum],
+    "LASTDATE", [With LASTDATE],
+    "Closing", [Closing Stock],
+    "Last known", [Last Known Stock]
+)
+ORDER BY [Is total], 'Product'[Product]
+
+EVALUATE
+SUMMARIZECOLUMNS (
+    'Date'[Year Month],
+    TREATAS ( { 2025 }, 'Date'[Year] ),
+    "Closing", [Closing Stock],
+    "Last known", [Last Known Stock],
+    "Average", [Average Stock]
+)
+ORDER BY 'Date'[Year Month]
+
+EVALUATE FILTER ( SUMMARIZE ( Inventory, Inventory[Date], 'Product'[Product], Inventory[Units] ), Inventory[Date] >= DATE ( 2025, 7, 19 ) ) ORDER BY Inventory[Date], 'Product'[Product]

@@ -1,0 +1,31 @@
+-- Methods 1 and 2: category slicer on Accessories and Audio
+EVALUATE
+SUMMARIZECOLUMNS (
+    'Product'[Product],
+    TREATAS ( { "Accessories", "Audio" }, 'Product'[Category] ),
+    "Sales", [Sales Amount],
+    "Of all", [% of All Products],
+    "Of selected", [% of Selected Products]
+)
+ORDER BY [Sales] DESC, 'Product'[Product]
+
+-- Method 3: matrix with Category and Product
+EVALUATE
+SUMMARIZECOLUMNS (
+    ROLLUPADDISSUBTOTAL ( 'Product'[Category], "Is total", 'Product'[Product], "Is category" ),
+    "Sales", [Sales Amount],
+    "Of parent", [% of Parent]
+)
+ORDER BY [Is total] DESC, 'Product'[Category], [Is category] DESC, 'Product'[Product]
+
+-- Sort-by column
+EVALUATE
+SUMMARIZECOLUMNS (
+    'Date'[Month],
+    'Date'[Month Number],
+    TREATAS ( { 2024 }, 'Date'[Year] ),
+    "Sales", [Sales Amount],
+    "Wrong", [% of Year (Wrong)],
+    "Right", [% of Year]
+)
+ORDER BY 'Date'[Month Number]

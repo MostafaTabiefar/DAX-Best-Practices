@@ -1,0 +1,31 @@
+[Average of ratios],[Ratio of totals],[DIVIDE by zero is blank],[Two lines, average of ratios],[Two lines, ratio of totals]
+270.229008,270.381104,True,605,21.9
+
+[Rows with blank],[Rows with + 0]
+155,216
+
+[= 0],[== 0],[ISBLANK],[< 100]
+True,False,True,True
+
+Date[Year],[Sales],[Wrong],[Right],[Status]
+2024,339660,339660,339660,"Normal"
+2025,341430,341430,339660,"High"
+
+Product[Category],[Sales],[Overwrites],[Keeps]
+"Accessories",68820,65070,(blank)
+"Audio",65070,65070,65070
+"Computers",547200,65070,(blank)
+
+[Median differences],[Median total],[MEDIANX counts blanks],[AVERAGEX skips blanks]
+0,2,True,5
+
+Date[Date],Product[Product],[Old],[New]
+
+[FORMAT of blank is blank]
+False
+
+[DIVIDE],[Slash],[Duplicates, columns],[Duplicates, measure]
+15,15,25,45
+
+[DIVIDE per row],[Slash per row]
+283200,283200

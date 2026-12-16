@@ -18,13 +18,31 @@ blanks, negative values, large numbers and rounding.**
 
 ---
 
+## Start here
+
+**[15 DAX best practices](guides/dax-best-practices.md)**: a checklist with before and after code. Eight rules for correct
+numbers, four for fast visuals (with measured timings) and three for readable measures.
+
 ## Patterns
 
 | Pattern | What it solves | Methods |
 |---|---|---|
+| **Time** | | |
+| [**Year over year**](patterns/year-over-year.md) | Compare with last year when the month or year is not finished; YTD; growth % | 3 |
+| [**Jalali (Shamsi) time intelligence**](patterns/jalali-time-intelligence.md) | Month to date, year to date, previous month and year in the Persian calendar | 2 |
+| [**Moving average**](patterns/moving-average.md) | 7-day or 30-day average, with days without sales and incomplete windows handled | 2 |
+| [**Closing stock and last known value**](patterns/last-known-value.md) | Stock, balance and headcount: values that cannot be added over time | 2 |
+| **Totals and ranking** | | |
+| [**Percent of total**](patterns/percent-of-total.md) | Share of the grand total, the selected total or the parent level; why every row shows 100% | 3 |
+| [**Totals that add up**](patterns/totals-that-add-up.md) | When the total row is wrong, when it is right, and how to fix it | 3 |
+| [**Ranking, and Top N with "Others"**](patterns/top-n-and-others.md) | Rank with ties and blanks; a Top N chart that keeps the full total | 2 |
+| **Customers** | | |
+| [**New and returning customers**](patterns/new-and-returning-customers.md) | First purchase ever, or first purchase in the selected category | 2 |
+| **Text and labels** | | |
+| [**Dynamic titles**](patterns/dynamic-titles.md) | Show the selected items, the date range and the last data date in a title | 3 |
 | [**Convert a duration to hh:mm:ss**](patterns/duration-to-time-format.md) | Show seconds or minutes as `hh:mm:ss` or `d:hh:mm:ss`, including durations over 24 hours | 3 |
 
-More patterns are coming. Have one in mind? [Suggest it](https://github.com/MostafaTabiefar/DAX-Best-Practices/issues/new).
+Have another one in mind? [Suggest it](https://github.com/MostafaTabiefar/DAX-Best-Practices/issues/new).
 
 ## Why these patterns?
 
@@ -32,8 +50,9 @@ Many DAX answers online work for the sample value and fail in a real report.
 Every pattern in this repository:
 
 - **keeps blanks blank**, so visuals still hide rows without data;
-- **handles the edge cases**: negative values, large values, decimals and floating-point rounding;
+- **handles the edge cases**: incomplete periods, ties, total rows, negative values and rounding;
 - **tells you which variant to use** and what its limits are;
+- is **tested**: the DAX on the pages runs against a [sample model](tests), and the result tables come from those runs;
 - is **formatted and commented** so you can read it in Power BI Desktop.
 
 ## Example
@@ -75,7 +94,9 @@ models and Microsoft Fabric semantic models.
 ## Repository structure
 
 ```text
+├── guides/         General rules: 15 DAX best practices
 ├── patterns/       One page per pattern: the problem, the DAX, examples and limits
+├── tests/          Synthetic sample model, test queries and expected results
 ├── assets/         Images
 ├── README.md       This file (English)
 └── README.fa.md    Persian README
@@ -89,6 +110,16 @@ Corrections, edge cases and new patterns are welcome.
 - **Adding a pattern?** Add one Markdown file under [`patterns/`](patterns) in the same layout:
   a short problem statement, a *Which method* table, the DAX, an input → result table and known limits.
   Then add a row to the [Patterns](#patterns) table.
+- **Testing a pattern:** add `tests/queries/<page name>.dax` and run the tests. You need SSMS (for its
+  ADOMD.NET client) and one of these engines: a new blank file in Power BI Desktop, or Analysis Services 2022 (the free
+  Developer edition is enough). For Power BI Desktop use `-Server localhost:<port>`; DAX Studio shows the port in its
+  status bar when you connect to the file. The sample model contains only synthetic data and has no data source.
+
+  ```powershell
+  .\tests\Test-Patterns.ps1 -Server localhost -Deploy    # the first time: creates the database DaxPatterns
+  .\tests\Test-Patterns.ps1 -Server localhost            # compares with tests/expected
+  .\tests\Test-Patterns.ps1 -Server localhost -Update    # saves new expected results: check them first
+  ```
 
 ## Author
 

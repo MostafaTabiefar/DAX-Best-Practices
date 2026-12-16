@@ -1,0 +1,14 @@
+Product[Product],[Is total],[Sales],[Wrong],[Right],[Monthly],[Average in total]
+"Laptop",False,235200,210200,210200,219200,235200
+"Smart Speaker",False,28800,3800,3800,13000,28800
+"Monitor",False,28500,3500,3500,13000,28500
+"Headset",False,17640,0,0,2560,17640
+"Webcam",False,17640,0,0,2560,17640
+"Keyboard",False,11700,0,0,0,11700
+"Cable",False,1950,0,0,0,1950
+"Docking Station",False,(blank),0,(blank),(blank),(blank)
+"DVD Drive",False,(blank),0,(blank),(blank),(blank)
+(blank),True,341430,316430,217500,250320,48775.714286
+
+[Sum over cells]
+250320

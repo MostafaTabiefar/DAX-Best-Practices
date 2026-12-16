@@ -1,0 +1,20 @@
+EVALUATE
+ADDCOLUMNS (
+    FILTER ( ALL ( 'Date'[Date] ), 'Date'[Date] <= DATE ( 2024, 1, 12 ) ),
+    "Sales", [Sales Amount],
+    "Per calendar day", [Sales 7-Day Average],
+    "Per active day", [Sales 7-Day Average (Active Days)]
+)
+ORDER BY 'Date'[Date]
+
+-- The end of the data: 2025-08-14 is the last day with a value
+EVALUATE
+ADDCOLUMNS (
+    FILTER ( ALL ( 'Date'[Date] ), 'Date'[Date] >= DATE ( 2025, 8, 13 ) && 'Date'[Date] <= DATE ( 2025, 8, 16 ) ),
+    "Sales", [Sales Amount],
+    "Per calendar day", [Sales 7-Day Average],
+    "Per active day", [Sales 7-Day Average (Active Days)]
+)
+ORDER BY 'Date'[Date]
+
+EVALUATE ROW ( "7 days to 2025-08-14", DIVIDE ( CALCULATE ( [Sales Amount], Sales[Date] >= DATE ( 2025, 8, 8 ) ), 7 ) )

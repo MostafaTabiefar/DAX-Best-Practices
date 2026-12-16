@@ -1,0 +1,35 @@
+MEASURE Sales[Dense] = IF ( ISINSCOPE ( 'Product'[Product] ) && NOT ISBLANK ( [Sales Amount] ), RANKX ( ALLSELECTED ( 'Product' ), [Sales Amount], , DESC, DENSE ) )
+MEASURE Sales[In Category] = IF ( ISINSCOPE ( 'Product'[Product] ) && NOT ISBLANK ( [Sales Amount] ), RANKX ( ALLSELECTED ( 'Product'[Product] ), [Sales Amount] ) )
+MEASURE Sales[Wrong] = RANKX ( 'Product', [Sales Amount] )
+MEASURE Sales[No Blank Check] = RANKX ( ALLSELECTED ( 'Product' ), [Sales Amount] )
+
+EVALUATE
+SUMMARIZECOLUMNS (
+    ROLLUPADDISSUBTOTAL ( 'Product'[Product], "Is total" ),
+    "Sales", [Sales Amount],
+    "Rank", [Product Rank],
+    "Dense", [Dense],
+    "Wrong", [Wrong],
+    "No blank check", [No Blank Check]
+)
+ORDER BY [Is total], [Sales] DESC, 'Product'[Product]
+
+EVALUATE
+SUMMARIZECOLUMNS ( 'Product'[Category], 'Product'[Product], "Sales", [Sales Amount], "In category", [In Category] )
+ORDER BY 'Product'[Category], [In category]
+
+EVALUATE
+SUMMARIZECOLUMNS (
+    ROLLUPADDISSUBTOTAL ( ROLLUPGROUP ( 'Product Label'[Product], 'Product Label'[Sort Order] ), "Is total" ),
+    "Sales", [Sales Top N and Others]
+)
+ORDER BY [Is total], 'Product Label'[Sort Order], [Sales] DESC
+
+-- With a slicer
+EVALUATE
+SUMMARIZECOLUMNS (
+    ROLLUPADDISSUBTOTAL ( ROLLUPGROUP ( 'Product Label'[Product], 'Product Label'[Sort Order] ), "Is total" ),
+    TREATAS ( { "Accessories" }, 'Product'[Category] ),
+    "Sales", [Sales Top N and Others]
+)
+ORDER BY [Is total], 'Product Label'[Sort Order], [Sales] DESC

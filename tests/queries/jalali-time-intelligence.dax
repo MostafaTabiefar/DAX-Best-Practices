@@ -1,0 +1,68 @@
+MEASURE Sales[Sales Previous Jalali Month] =
+    VAR MonthOffset       = 1
+    VAR LastDateWithSales = CALCULATE ( MAX ( Sales[Date] ), REMOVEFILTERS () )
+    RETURN
+        SUMX (
+            VALUES ( 'Date'[Jalali Month Index] ),
+            VAR MonthIndex = 'Date'[Jalali Month Index]
+            VAR ElapsedDays = CALCULATETABLE ( VALUES ( 'Date'[Jalali Day] ), KEEPFILTERS ( 'Date'[Date] <= LastDateWithSales ) )
+            VAR DaysInMonth = CALCULATE ( COUNTROWS ( 'Date' ), REMOVEFILTERS ( 'Date' ), 'Date'[Jalali Month Index] = MonthIndex )
+            RETURN
+                IF (
+                    COUNTROWS ( ElapsedDays ) = DaysInMonth,
+                    CALCULATE ( [Sales Amount], REMOVEFILTERS ( 'Date' ), 'Date'[Jalali Month Index] = MonthIndex - MonthOffset ),
+                    CALCULATE ( [Sales Amount], REMOVEFILTERS ( 'Date' ), 'Date'[Jalali Month Index] = MonthIndex - MonthOffset, ElapsedDays )
+                )
+        )
+
+-- Methods 1 and 2 by month, with the total
+EVALUATE
+SUMMARIZECOLUMNS (
+    ROLLUPADDISSUBTOTAL ( 'Date'[Jalali Month], "Is total" ),
+    TREATAS ( { 1404 }, 'Date'[Jalali Year] ),
+    "Sales", [Sales Amount],
+    "MTD", [Sales Jalali MTD],
+    "YTD", [Sales Jalali YTD],
+    "Previous month", [Sales Previous Jalali Month],
+    "Previous year", [Sales Previous Jalali Year]
+)
+ORDER BY [Is total], 'Date'[Jalali Month]
+
+-- Independent checks by Gregorian date
+EVALUATE
+ROW (
+    "1-23 Mordad 1403", CALCULATE ( [Sales Amount], Sales[Date] >= DATE ( 2024, 7, 22 ) && Sales[Date] <= DATE ( 2024, 8, 13 ) ),
+    "1-23 Tir 1404", CALCULATE ( [Sales Amount], Sales[Date] >= DATE ( 2025, 6, 22 ) && Sales[Date] <= DATE ( 2025, 7, 14 ) ),
+    "1 Farvardin - 23 Mordad 1403", CALCULATE ( [Sales Amount], Sales[Date] >= DATE ( 2024, 3, 20 ) && Sales[Date] <= DATE ( 2024, 8, 13 ) ),
+    "Shahrivar 1403, 31 days", CALCULATE ( [Sales Amount], Sales[Date] >= DATE ( 2024, 8, 22 ) && Sales[Date] <= DATE ( 2024, 9, 21 ) )
+)
+
+-- Day level, and a complete 30-day month after a 31-day month
+EVALUATE
+SUMMARIZECOLUMNS (
+    'Date'[Date], 'Date'[Jalali Day],
+    TREATAS ( { 1404 * 12 + 5 }, 'Date'[Jalali Month Index] ),
+    FILTER ( ALL ( 'Date'[Jalali Day] ), 'Date'[Jalali Day] >= 20 && 'Date'[Jalali Day] <= 25 ),
+    "Sales", [Sales Amount],
+    "MTD", [Sales Jalali MTD],
+    "Previous month", [Sales Previous Jalali Month],
+    "Previous year", [Sales Previous Jalali Year]
+)
+ORDER BY 'Date'[Date]
+
+EVALUATE
+SUMMARIZECOLUMNS (
+    'Date'[Jalali Month],
+    TREATAS ( { 1403 }, 'Date'[Jalali Year] ),
+    "Days", COUNTROWS ( 'Date' ),
+    "Previous month", [Sales Previous Jalali Month]
+)
+ORDER BY 'Date'[Jalali Month]
+
+-- Calendar columns
+EVALUATE
+SUMMARIZECOLUMNS (
+    'Date'[Date], 'Date'[Jalali Year], 'Date'[Jalali Month], 'Date'[Jalali Day], 'Date'[Jalali Month Index], 'Date'[Jalali Weekday],
+    TREATAS ( { DATE ( 2024, 3, 19 ), DATE ( 2024, 3, 20 ), DATE ( 2024, 9, 21 ), DATE ( 2024, 9, 22 ), DATE ( 2025, 3, 20 ), DATE ( 2025, 3, 21 ), DATE ( 2025, 8, 14 ) }, 'Date'[Date] )
+)
+ORDER BY 'Date'[Date]

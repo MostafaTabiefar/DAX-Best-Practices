@@ -1,0 +1,15 @@
+MEASURE Sales[Duration in Seconds] = SELECTEDVALUE ( 'Test Input'[Value A] )
+MEASURE Sales[Duration in Minutes] = SELECTEDVALUE ( 'Test Input'[Value A] )
+
+EVALUATE
+CALCULATETABLE (
+    ADDCOLUMNS (
+        SUMMARIZE ( 'Test Input', 'Test Input'[Case], 'Test Input'[Value A] ),
+        "Method 1", [Duration as Time],
+        "Method 1 text", [Duration as Time (Text)],
+        "Method 2", [Duration as Text],
+        "Method 3", [Duration as Text (Days)]
+    ),
+    'Test Input'[Case] < 20
+)
+ORDER BY 'Test Input'[Case]
