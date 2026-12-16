@@ -1,0 +1,24 @@
+EVALUATE
+SUMMARIZECOLUMNS (
+    ROLLUPADDISSUBTOTAL ( 'Product'[Product], "Is total" ),
+    TREATAS ( { 2025 }, 'Date'[Year] ),
+    "Sales", [Sales Amount],
+    "Wrong", [Sales Above Target (Wrong Total)],
+    "Right", [Sales Above Target],
+    "Monthly", [Sales Above Monthly Target],
+    "Average in total", [Sales (Average in Total)]
+)
+ORDER BY [Is total], [Sales] DESC, 'Product'[Product]
+
+-- The monthly rule must give the same total, whatever is on the rows
+EVALUATE
+ROW (
+    "Sum over cells",
+    SUMX (
+        FILTER (
+            SUMMARIZECOLUMNS ( 'Product'[Product], 'Date'[Year Month], TREATAS ( { 2025 }, 'Date'[Year] ), "@s", [Sales Amount] ),
+            [@s] > 2000
+        ),
+        [@s] - 2000
+    )
+)

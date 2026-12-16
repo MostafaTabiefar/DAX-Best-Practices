@@ -1,0 +1,648 @@
+{
+  "name": "DaxPatterns",
+  "compatibilityLevel": 1600,
+  "model": {
+    "culture": "en-US",
+    "description": "Synthetic sample model for the DAX patterns. Calculated tables only: no data source and no credentials.",
+    "tables": [
+      {
+        "name": "Date",
+        "partitions": [
+          {
+            "name": "Date",
+            "mode": "import",
+            "source": {
+              "type": "calculated",
+              "expression": [
+                "CALENDAR ( DATE ( 2024, 1, 1 ), DATE ( 2025, 12, 31 ) )"
+              ]
+            }
+          }
+        ],
+        "columns": [
+          {
+            "type": "calculatedTableColumn",
+            "name": "Date",
+            "dataType": "dateTime",
+            "isNameInferred": false,
+            "isDataTypeInferred": false,
+            "sourceColumn": "[Date]",
+            "isKey": true,
+            "formatString": "yyyy-mm-dd",
+            "summarizeBy": "none"
+          },
+          {
+            "type": "calculated",
+            "name": "Year",
+            "dataType": "int64",
+            "isDataTypeInferred": false,
+            "expression": [
+              "YEAR ( 'Date'[Date] )"
+            ],
+            "summarizeBy": "none"
+          },
+          {
+            "type": "calculated",
+            "name": "Month Number",
+            "dataType": "int64",
+            "isDataTypeInferred": false,
+            "expression": [
+              "MONTH ( 'Date'[Date] )"
+            ],
+            "summarizeBy": "none"
+          },
+          {
+            "type": "calculated",
+            "name": "Month",
+            "dataType": "string",
+            "isDataTypeInferred": false,
+            "expression": [
+              "FORMAT ( 'Date'[Date], \"mmm\", \"en-US\" )"
+            ],
+            "sortByColumn": "Month Number",
+            "summarizeBy": "none"
+          },
+          {
+            "type": "calculated",
+            "name": "Year Month",
+            "dataType": "string",
+            "isDataTypeInferred": false,
+            "expression": [
+              "FORMAT ( 'Date'[Date], \"yyyy-mm\", \"en-US\" )"
+            ],
+            "summarizeBy": "none"
+          },
+          {
+            "type": "calculated",
+            "name": "Jalali Year",
+            "dataType": "int64",
+            "isDataTypeInferred": false,
+            "expression": [
+              "VAR CurrentDate = 'Date'[Date]",
+              "RETURN",
+              "    MAXX ( FILTER ( Nowruz, Nowruz[First Day] <= CurrentDate ), Nowruz[Jalali Year] )"
+            ],
+            "summarizeBy": "none"
+          },
+          {
+            "type": "calculated",
+            "name": "Jalali Month",
+            "dataType": "int64",
+            "isDataTypeInferred": false,
+            "expression": [
+              "VAR CurrentYear = 'Date'[Jalali Year]",
+              "VAR FirstDay    = MAXX ( FILTER ( Nowruz, Nowruz[Jalali Year] = CurrentYear ), Nowruz[First Day] )",
+              "VAR DayIndex    = INT ( 'Date'[Date] - FirstDay )    -- 0 = 1 Farvardin",
+              "RETURN",
+              "    IF (",
+              "        DayIndex < 186,                               -- months 1 to 6 have 31 days",
+              "        QUOTIENT ( DayIndex, 31 ) + 1,",
+              "        QUOTIENT ( DayIndex - 186, 30 ) + 7",
+              "    )"
+            ],
+            "summarizeBy": "none"
+          },
+          {
+            "type": "calculated",
+            "name": "Jalali Day",
+            "dataType": "int64",
+            "isDataTypeInferred": false,
+            "expression": [
+              "VAR CurrentYear = 'Date'[Jalali Year]",
+              "VAR FirstDay    = MAXX ( FILTER ( Nowruz, Nowruz[Jalali Year] = CurrentYear ), Nowruz[First Day] )",
+              "VAR DayIndex    = INT ( 'Date'[Date] - FirstDay )",
+              "RETURN",
+              "    IF ( DayIndex < 186, MOD ( DayIndex, 31 ), MOD ( DayIndex - 186, 30 ) ) + 1"
+            ],
+            "summarizeBy": "none"
+          },
+          {
+            "type": "calculated",
+            "name": "Jalali Month Index",
+            "dataType": "int64",
+            "isDataTypeInferred": false,
+            "expression": [
+              "'Date'[Jalali Year] * 12 + 'Date'[Jalali Month]"
+            ],
+            "summarizeBy": "none"
+          },
+          {
+            "type": "calculated",
+            "name": "Jalali Weekday",
+            "dataType": "int64",
+            "isDataTypeInferred": false,
+            "expression": [
+              "MOD ( WEEKDAY ( 'Date'[Date], 1 ), 7 ) + 1"
+            ],
+            "summarizeBy": "none"
+          }
+        ],
+        "dataCategory": "Time"
+      },
+      {
+        "name": "Nowruz",
+        "partitions": [
+          {
+            "name": "Nowruz",
+            "mode": "import",
+            "source": {
+              "type": "calculated",
+              "expression": [
+                "DATATABLE (",
+                "    \"Jalali Year\", INTEGER,",
+                "    \"First Day\", DATETIME,",
+                "    {",
+                "        { 1402, \"2023-03-21\" },",
+                "        { 1403, \"2024-03-20\" },",
+                "        { 1404, \"2025-03-21\" },",
+                "        { 1405, \"2026-03-21\" }",
+                "    }",
+                ")"
+              ]
+            }
+          }
+        ],
+        "columns": [
+          {
+            "type": "calculatedTableColumn",
+            "name": "Jalali Year",
+            "dataType": "int64",
+            "isNameInferred": false,
+            "isDataTypeInferred": false,
+            "sourceColumn": "[Jalali Year]",
+            "summarizeBy": "none"
+          },
+          {
+            "type": "calculatedTableColumn",
+            "name": "First Day",
+            "dataType": "dateTime",
+            "isNameInferred": false,
+            "isDataTypeInferred": false,
+            "sourceColumn": "[First Day]",
+            "summarizeBy": "none"
+          }
+        ]
+      },
+      {
+        "name": "Product",
+        "partitions": [
+          {
+            "name": "Product",
+            "mode": "import",
+            "source": {
+              "type": "calculated",
+              "expression": [
+                "DATATABLE (",
+                "    \"Product Key\", INTEGER,",
+                "    \"Product\", STRING,",
+                "    \"Category\", STRING,",
+                "    \"Price\", INTEGER,",
+                "    {",
+                "        { 1, \"Laptop\", \"Computers\", 1200 },",
+                "        { 2, \"Monitor\", \"Computers\", 300 },",
+                "        { 3, \"Keyboard\", \"Accessories\", 60 },",
+                "        { 4, \"Headset\", \"Audio\", 90 },",
+                "        { 5, \"Webcam\", \"Accessories\", 90 },",
+                "        { 6, \"DVD Drive\", \"Accessories\", 40 },",
+                "        { 7, \"Smart Speaker\", \"Audio\", 150 },",
+                "        { 8, \"Cable\", \"Accessories\", 10 },",
+                "        { 9, \"Docking Station\", \"Computers\", 200 }",
+                "    }",
+                ")"
+              ]
+            }
+          }
+        ],
+        "columns": [
+          {
+            "type": "calculatedTableColumn",
+            "name": "Product Key",
+            "dataType": "int64",
+            "isNameInferred": false,
+            "isDataTypeInferred": false,
+            "sourceColumn": "[Product Key]",
+            "isKey": true,
+            "summarizeBy": "none"
+          },
+          {
+            "type": "calculatedTableColumn",
+            "name": "Product",
+            "dataType": "string",
+            "isNameInferred": false,
+            "isDataTypeInferred": false,
+            "sourceColumn": "[Product]",
+            "summarizeBy": "none"
+          },
+          {
+            "type": "calculatedTableColumn",
+            "name": "Category",
+            "dataType": "string",
+            "isNameInferred": false,
+            "isDataTypeInferred": false,
+            "sourceColumn": "[Category]",
+            "summarizeBy": "none"
+          },
+          {
+            "type": "calculatedTableColumn",
+            "name": "Price",
+            "dataType": "int64",
+            "isNameInferred": false,
+            "isDataTypeInferred": false,
+            "sourceColumn": "[Price]",
+            "summarizeBy": "none"
+          }
+        ]
+      },
+      {
+        "name": "Customer",
+        "partitions": [
+          {
+            "name": "Customer",
+            "mode": "import",
+            "source": {
+              "type": "calculated",
+              "expression": [
+                "SELECTCOLUMNS ( GENERATESERIES ( 1, 24 ), \"Customer Key\", [Value], \"Customer\", \"Customer \" & FORMAT ( [Value], \"00\" ) )"
+              ]
+            }
+          }
+        ],
+        "columns": [
+          {
+            "type": "calculatedTableColumn",
+            "name": "Customer Key",
+            "dataType": "int64",
+            "isNameInferred": false,
+            "isDataTypeInferred": false,
+            "sourceColumn": "[Customer Key]",
+            "isKey": true,
+            "summarizeBy": "none"
+          },
+          {
+            "type": "calculatedTableColumn",
+            "name": "Customer",
+            "dataType": "string",
+            "isNameInferred": false,
+            "isDataTypeInferred": false,
+            "sourceColumn": "[Customer]",
+            "summarizeBy": "none"
+          },
+          {
+            "type": "calculated",
+            "name": "First Purchase Date",
+            "dataType": "dateTime",
+            "isDataTypeInferred": false,
+            "expression": [
+              "CALCULATE ( MIN ( Sales[Date] ) )"
+            ],
+            "formatString": "yyyy-mm-dd",
+            "summarizeBy": "none"
+          }
+        ]
+      },
+      {
+        "name": "Sales",
+        "partitions": [
+          {
+            "name": "Sales",
+            "mode": "import",
+            "source": {
+              "type": "calculated",
+              "expression": [
+                "-- Deterministic synthetic data: no RAND, so every refresh gives the same numbers.",
+                "-- No sales on Fridays. The last sale is on 2025-08-14, so August 2025 is an incomplete month.",
+                "-- Headset and Webcam sell the same amounts (a tie). DVD Drive stops after 2024,",
+                "-- Smart Speaker starts in 2025, Docking Station never sells.",
+                "VAR StartDate = DATE ( 2024, 1, 1 )",
+                "VAR EndDate = DATE ( 2025, 8, 15 )",
+                "VAR DaysAndProducts =",
+                "    GENERATE (",
+                "        SELECTCOLUMNS ( CALENDAR ( StartDate, EndDate ), \"@Date\", [Date] ),",
+                "        SELECTCOLUMNS (",
+                "            'Product',",
+                "            \"@Key\", 'Product'[Product Key],",
+                "            \"@Price\", 'Product'[Price],",
+                "            \"@Pattern\", IF ( 'Product'[Product Key] = 5, 4, 'Product'[Product Key] )",
+                "        )",
+                "    )",
+                "VAR SoldRows =",
+                "    FILTER (",
+                "        ADDCOLUMNS ( DaysAndProducts, \"@Day\", INT ( [@Date] - StartDate ) ),",
+                "        WEEKDAY ( [@Date], 1 ) <> 6",
+                "            && MOD ( [@Day] * 3 + [@Pattern] * 5, 7 ) < 2",
+                "            && [@Key] <> 9",
+                "            && NOT ( [@Key] = 6 && YEAR ( [@Date] ) > 2024 )",
+                "            && NOT ( [@Key] = 7 && YEAR ( [@Date] ) < 2025 )",
+                "    )",
+                "VAR WithQuantity =",
+                "    ADDCOLUMNS (",
+                "        SoldRows,",
+                "        \"@Quantity\", 1 + MOD ( [@Day] + [@Pattern], 3 ) + IF ( YEAR ( [@Date] ) > 2024, 1, 0 )",
+                "    )",
+                "RETURN",
+                "    SELECTCOLUMNS (",
+                "        WithQuantity,",
+                "        \"Order Number\", [@Day] * 10 + [@Key],",
+                "        \"Date\", [@Date],",
+                "        \"Product Key\", [@Key],",
+                "        \"Customer Key\", 1 + MOD ( [@Day] * 7 + [@Key] * 11, MIN ( 24, 4 + QUOTIENT ( [@Day], 30 ) ) ),",
+                "        \"Quantity\", [@Quantity],",
+                "        \"Amount\", [@Quantity] * [@Price]",
+                "    )"
+              ]
+            }
+          }
+        ],
+        "columns": [
+          {
+            "type": "calculatedTableColumn",
+            "name": "Order Number",
+            "dataType": "int64",
+            "isNameInferred": false,
+            "isDataTypeInferred": false,
+            "sourceColumn": "[Order Number]",
+            "summarizeBy": "none"
+          },
+          {
+            "type": "calculatedTableColumn",
+            "name": "Date",
+            "dataType": "dateTime",
+            "isNameInferred": false,
+            "isDataTypeInferred": false,
+            "sourceColumn": "[Date]",
+            "formatString": "yyyy-mm-dd",
+            "summarizeBy": "none"
+          },
+          {
+            "type": "calculatedTableColumn",
+            "name": "Product Key",
+            "dataType": "int64",
+            "isNameInferred": false,
+            "isDataTypeInferred": false,
+            "sourceColumn": "[Product Key]",
+            "summarizeBy": "none"
+          },
+          {
+            "type": "calculatedTableColumn",
+            "name": "Customer Key",
+            "dataType": "int64",
+            "isNameInferred": false,
+            "isDataTypeInferred": false,
+            "sourceColumn": "[Customer Key]",
+            "summarizeBy": "none"
+          },
+          {
+            "type": "calculatedTableColumn",
+            "name": "Quantity",
+            "dataType": "int64",
+            "isNameInferred": false,
+            "isDataTypeInferred": false,
+            "sourceColumn": "[Quantity]",
+            "summarizeBy": "none"
+          },
+          {
+            "type": "calculatedTableColumn",
+            "name": "Amount",
+            "dataType": "int64",
+            "isNameInferred": false,
+            "isDataTypeInferred": false,
+            "sourceColumn": "[Amount]",
+            "summarizeBy": "none"
+          }
+        ],
+        "measures": [
+          {
+            "name": "Sales Amount",
+            "expression": "SUM ( Sales[Amount] )",
+            "formatString": "#,0"
+          }
+        ]
+      },
+      {
+        "name": "Inventory",
+        "partitions": [
+          {
+            "name": "Inventory",
+            "mode": "import",
+            "source": {
+              "type": "calculated",
+              "expression": [
+                "-- Weekly stock counts (Saturdays). Keyboard is not counted after 2025-07-20.",
+                "SELECTCOLUMNS (",
+                "    FILTER (",
+                "        GENERATE (",
+                "            SELECTCOLUMNS ( GENERATESERIES ( 0, 31 ), \"@Week\", [Value], \"@Date\", DATE ( 2025, 1, 4 ) + [Value] * 7 ),",
+                "            SELECTCOLUMNS ( FILTER ( 'Product', 'Product'[Product Key] <= 4 ), \"@Key\", 'Product'[Product Key] )",
+                "        ),",
+                "        NOT ( [@Key] = 3 && [@Date] > DATE ( 2025, 7, 20 ) )",
+                "    ),",
+                "    \"Date\", [@Date],",
+                "    \"Product Key\", [@Key],",
+                "    \"Units\", 20 + MOD ( [@Week] * 7 + [@Key] * 5, 13 )",
+                ")"
+              ]
+            }
+          }
+        ],
+        "columns": [
+          {
+            "type": "calculatedTableColumn",
+            "name": "Date",
+            "dataType": "dateTime",
+            "isNameInferred": false,
+            "isDataTypeInferred": false,
+            "sourceColumn": "[Date]",
+            "formatString": "yyyy-mm-dd",
+            "summarizeBy": "none"
+          },
+          {
+            "type": "calculatedTableColumn",
+            "name": "Product Key",
+            "dataType": "int64",
+            "isNameInferred": false,
+            "isDataTypeInferred": false,
+            "sourceColumn": "[Product Key]",
+            "summarizeBy": "none"
+          },
+          {
+            "type": "calculatedTableColumn",
+            "name": "Units",
+            "dataType": "int64",
+            "isNameInferred": false,
+            "isDataTypeInferred": false,
+            "sourceColumn": "[Units]",
+            "summarizeBy": "none"
+          }
+        ]
+      },
+      {
+        "name": "Product Label",
+        "partitions": [
+          {
+            "name": "Product Label",
+            "mode": "import",
+            "source": {
+              "type": "calculated",
+              "expression": [
+                "UNION (",
+                "    SELECTCOLUMNS ( 'Product', \"Product\", 'Product'[Product], \"Sort Order\", 1 ),",
+                "    ROW ( \"Product\", \"Others\", \"Sort Order\", 2 )",
+                ")"
+              ]
+            }
+          }
+        ],
+        "columns": [
+          {
+            "type": "calculatedTableColumn",
+            "name": "Product",
+            "dataType": "string",
+            "isNameInferred": false,
+            "isDataTypeInferred": false,
+            "sourceColumn": "[Product]",
+            "summarizeBy": "none"
+          },
+          {
+            "type": "calculatedTableColumn",
+            "name": "Sort Order",
+            "dataType": "int64",
+            "isNameInferred": false,
+            "isDataTypeInferred": false,
+            "sourceColumn": "[Sort Order]",
+            "summarizeBy": "none"
+          }
+        ]
+      },
+      {
+        "name": "Test Input",
+        "partitions": [
+          {
+            "name": "Test Input",
+            "mode": "import",
+            "source": {
+              "type": "calculated",
+              "expression": [
+                "-- Input values for the pages that format or compare a single number",
+                "DATATABLE (",
+                "    \"Case\", INTEGER,",
+                "    \"Value A\", DOUBLE,",
+                "    \"Value B\", DOUBLE,",
+                "    {",
+                "        { 1, BLANK (), BLANK () }, { 2, 45, BLANK () }, { 3, 3599, BLANK () }, { 4, 90061, BLANK () },",
+                "        { 5, 360000, BLANK () }, { 6, -75, BLANK () }, { 7, 59.6, BLANK () }, { 8, 13, BLANK () },",
+                "        { 9, 90.5, BLANK () }, { 10, 1439, BLANK () }, { 11, 1500, BLANK () }, { 12, 14400.25, BLANK () },",
+                "        { 13, -90, BLANK () },",
+                "        { 21, 120, 100 }, { 22, 80, 100 }, { 23, 50, BLANK () }, { 24, BLANK (), 100 },",
+                "        { 25, 50, 0 }, { 26, 50, -100 }, { 27, -50, 100 }",
+                "    }",
+                ")"
+              ]
+            }
+          }
+        ],
+        "columns": [
+          {
+            "type": "calculatedTableColumn",
+            "name": "Case",
+            "dataType": "int64",
+            "isNameInferred": false,
+            "isDataTypeInferred": false,
+            "sourceColumn": "[Case]",
+            "summarizeBy": "none"
+          },
+          {
+            "type": "calculatedTableColumn",
+            "name": "Value A",
+            "dataType": "double",
+            "isNameInferred": false,
+            "isDataTypeInferred": false,
+            "sourceColumn": "[Value A]",
+            "summarizeBy": "none"
+          },
+          {
+            "type": "calculatedTableColumn",
+            "name": "Value B",
+            "dataType": "double",
+            "isNameInferred": false,
+            "isDataTypeInferred": false,
+            "sourceColumn": "[Value B]",
+            "summarizeBy": "none"
+          }
+        ]
+      },
+      {
+        "name": "Duplicates",
+        "partitions": [
+          {
+            "name": "Duplicates",
+            "mode": "import",
+            "source": {
+              "type": "calculated",
+              "expression": [
+                "-- Two identical rows, to show what a measure inside an iterator does with them",
+                "DATATABLE ( \"Item\", STRING, \"Units\", INTEGER, { { \"A\", 10 }, { \"A\", 10 }, { \"B\", 5 } } )"
+              ]
+            }
+          }
+        ],
+        "columns": [
+          {
+            "type": "calculatedTableColumn",
+            "name": "Item",
+            "dataType": "string",
+            "isNameInferred": false,
+            "isDataTypeInferred": false,
+            "sourceColumn": "[Item]",
+            "summarizeBy": "none"
+          },
+          {
+            "type": "calculatedTableColumn",
+            "name": "Units",
+            "dataType": "int64",
+            "isNameInferred": false,
+            "isDataTypeInferred": false,
+            "sourceColumn": "[Units]",
+            "summarizeBy": "none"
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "name": "Sales-Date",
+        "fromTable": "Sales",
+        "fromColumn": "Date",
+        "toTable": "Date",
+        "toColumn": "Date"
+      },
+      {
+        "name": "Sales-Product",
+        "fromTable": "Sales",
+        "fromColumn": "Product Key",
+        "toTable": "Product",
+        "toColumn": "Product Key"
+      },
+      {
+        "name": "Sales-Customer",
+        "fromTable": "Sales",
+        "fromColumn": "Customer Key",
+        "toTable": "Customer",
+        "toColumn": "Customer Key"
+      },
+      {
+        "name": "Inventory-Date",
+        "fromTable": "Inventory",
+        "fromColumn": "Date",
+        "toTable": "Date",
+        "toColumn": "Date"
+      },
+      {
+        "name": "Inventory-Product",
+        "fromTable": "Inventory",
+        "fromColumn": "Product Key",
+        "toTable": "Product",
+        "toColumn": "Product Key"
+      }
+    ]
+  }
+}

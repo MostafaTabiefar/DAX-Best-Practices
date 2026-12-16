@@ -1,0 +1,31 @@
+Product[Product],[Is total],[Sum],[LASTDATE],[Closing],[Last known]
+"Headset",False,52,(blank),23,23
+"Keyboard",False,(blank),(blank),(blank),23
+"Laptop",False,48,(blank),21,21
+"Monitor",False,58,(blank),26,26
+(blank),True,158,(blank),70,93
+
+Date[Year Month],[Closing],[Last known],[Average]
+"2025-01",97,97,103.75
+"2025-02",105,105,105.25
+"2025-03",102,102,103.2
+"2025-04",97,97,103.75
+"2025-05",107,107,105.6
+"2025-06",102,102,102.25
+"2025-07",67,90,96.25
+"2025-08",70,93,79
+
+Inventory[Date],Product[Product],Inventory[Units]
+2025-07-19 00:00:00,"Headset",28
+2025-07-19 00:00:00,"Keyboard",23
+2025-07-19 00:00:00,"Laptop",26
+2025-07-19 00:00:00,"Monitor",31
+2025-07-26 00:00:00,"Headset",22
+2025-07-26 00:00:00,"Laptop",20
+2025-07-26 00:00:00,"Monitor",25
+2025-08-02 00:00:00,"Headset",29
+2025-08-02 00:00:00,"Laptop",27
+2025-08-02 00:00:00,"Monitor",32
+2025-08-09 00:00:00,"Headset",23
+2025-08-09 00:00:00,"Laptop",21
+2025-08-09 00:00:00,"Monitor",26

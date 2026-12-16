@@ -1,0 +1,35 @@
+Product[Product],[Sales],[Of all],[Of selected]
+"Headset",36270,0.053253,0.270894
+"Webcam",36270,0.053253,0.270894
+"Smart Speaker",28800,0.042285,0.215102
+"Keyboard",24300,0.035678,0.181492
+"DVD Drive",4200,0.006167,0.031369
+"Cable",4050,0.005946,0.030249
+
+Product[Category],Product[Product],[Is total],[Is category],[Sales],[Of parent]
+(blank),(blank),True,True,681090,1
+"Accessories",(blank),False,True,68820,0.101044
+"Accessories","Cable",False,False,4050,0.058849
+"Accessories","DVD Drive",False,False,4200,0.061029
+"Accessories","Keyboard",False,False,24300,0.353095
+"Accessories","Webcam",False,False,36270,0.527027
+"Audio",(blank),False,True,65070,0.095538
+"Audio","Headset",False,False,36270,0.5574
+"Audio","Smart Speaker",False,False,28800,0.4426
+"Computers",(blank),False,True,547200,0.803418
+"Computers","Laptop",False,False,487200,0.890351
+"Computers","Monitor",False,False,60000,0.109649
+
+Date[Month],Date[Month Number],[Sales],[Wrong],[Right]
+"Jan",1,28720,1,0.084555
+"Feb",2,28460,1,0.08379
+"Mar",3,28420,1,0.083672
+"Apr",4,28300,1,0.083319
+"May",5,28940,1,0.085203
+"Jun",6,26770,1,0.078814
+"Jul",7,28760,1,0.084673
+"Aug",8,29260,1,0.086145
+"Sep",9,25150,1,0.074045
+"Oct",10,32810,1,0.096597
+"Nov",11,24850,1,0.073161
+"Dec",12,29220,1,0.086027

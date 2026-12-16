@@ -1,0 +1,15 @@
+[Selection],[Title]
+"nothing","Sales: all products"
+"Laptop, Cable","Sales: Cable, Laptop"
+"category Audio","Sales: Headset, Smart Speaker"
+"5 products","Sales: Headset, Keyboard, Laptop and 2 more"
+"contradiction","Sales: no products"
+
+[Period],[Title]
+"nothing","2024-01-01 to 2025-08-14"
+"Jul-Aug 2025","2025-07-01 to 2025-08-14"
+"one day","2025-07-01"
+"future","No data for this period yet"
+
+[Last data date],[Locale],[Minutes]
+"Data up to 2025-08-14","Aug 2025","09:05 08 05"

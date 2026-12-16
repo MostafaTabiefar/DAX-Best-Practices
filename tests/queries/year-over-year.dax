@@ -1,0 +1,53 @@
+MEASURE Sales[Current Value] = SELECTEDVALUE ( 'Test Input'[Value A] )
+MEASURE Sales[Previous Value] = SELECTEDVALUE ( 'Test Input'[Value B] )
+MEASURE Sales[Sales PM] =
+    VAR LastDateWithSales = CALCULATE ( MAX ( Sales[Date] ), REMOVEFILTERS () )
+    VAR ElapsedDates = FILTER ( VALUES ( 'Date'[Date] ), 'Date'[Date] <= LastDateWithSales )
+    RETURN CALCULATE ( [Sales Amount], DATEADD ( ElapsedDates, -1, MONTH ) )
+MEASURE Sales[Sales 364] =
+    VAR LastDateWithSales = CALCULATE ( MAX ( Sales[Date] ), REMOVEFILTERS () )
+    VAR ElapsedDates = FILTER ( VALUES ( 'Date'[Date] ), 'Date'[Date] <= LastDateWithSales )
+    RETURN CALCULATE ( [Sales Amount], DATEADD ( ElapsedDates, -364, DAY ) )
+
+-- Method 1 (and the "Other periods" table)
+EVALUATE
+SUMMARIZECOLUMNS (
+    ROLLUPADDISSUBTOTAL ( 'Date'[Year Month], "Is total" ),
+    TREATAS ( { 2025 }, 'Date'[Year] ),
+    "Sales", [Sales Amount],
+    "PY full", [Sales PY (Full Period)],
+    "PY same days", [Sales PY],
+    "Previous month", [Sales PM],
+    "364 days", [Sales 364]
+)
+ORDER BY [Is total], 'Date'[Year Month]
+
+-- Independent check: 1 to 14 August 2024, and 1 January to 14 August 2024
+EVALUATE
+ROW (
+    "Aug 1-14 2024", CALCULATE ( [Sales Amount], Sales[Date] >= DATE ( 2024, 8, 1 ) && Sales[Date] <= DATE ( 2024, 8, 14 ) ),
+    "YTD Aug 14 2024", CALCULATE ( [Sales Amount], Sales[Date] >= DATE ( 2024, 1, 1 ) && Sales[Date] <= DATE ( 2024, 8, 14 ) ),
+    "Jul 1-14 2025", CALCULATE ( [Sales Amount], Sales[Date] >= DATE ( 2025, 7, 1 ) && Sales[Date] <= DATE ( 2025, 7, 14 ) )
+)
+
+-- Method 2
+EVALUATE
+SUMMARIZECOLUMNS (
+    'Date'[Year Month],
+    TREATAS ( { 2025 }, 'Date'[Year] ),
+    "TOTALYTD", TOTALYTD ( [Sales Amount], 'Date'[Date] ),
+    "YTD", [Sales YTD],
+    "PYTD", [Sales PYTD]
+)
+ORDER BY 'Date'[Year Month]
+
+-- Method 3
+EVALUATE
+CALCULATETABLE (
+    ADDCOLUMNS (
+        SUMMARIZE ( 'Test Input', 'Test Input'[Case], 'Test Input'[Value A], 'Test Input'[Value B] ),
+        "Growth", [Growth %]
+    ),
+    'Test Input'[Case] > 20
+)
+ORDER BY 'Test Input'[Case]

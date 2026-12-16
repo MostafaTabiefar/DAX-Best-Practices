@@ -1,0 +1,18 @@
+EVALUATE
+UNION (
+    ROW ( "Selection", "nothing", "Title", [Title with Products] ),
+    ROW ( "Selection", "Laptop, Cable", "Title", CALCULATE ( [Title with Products], 'Product'[Product] IN { "Laptop", "Cable" } ) ),
+    ROW ( "Selection", "category Audio", "Title", CALCULATE ( [Title with Products], 'Product'[Category] = "Audio" ) ),
+    ROW ( "Selection", "5 products", "Title", CALCULATE ( [Title with Products], 'Product'[Product Key] <= 5 ) ),
+    ROW ( "Selection", "contradiction", "Title", CALCULATE ( [Title with Products], 'Product'[Category] = "Audio", 'Product'[Product] = "Laptop" ) )
+)
+
+EVALUATE
+UNION (
+    ROW ( "Period", "nothing", "Title", [Title with Dates] ),
+    ROW ( "Period", "Jul-Aug 2025", "Title", CALCULATE ( [Title with Dates], 'Date'[Year Month] IN { "2025-07", "2025-08" } ) ),
+    ROW ( "Period", "one day", "Title", CALCULATE ( [Title with Dates], 'Date'[Date] = DATE ( 2025, 7, 1 ) ) ),
+    ROW ( "Period", "future", "Title", CALCULATE ( [Title with Dates], 'Date'[Year Month] = "2025-12" ) )
+)
+
+EVALUATE ROW ( "Last data date", [Title with Last Data Date], "Locale", FORMAT ( DATE ( 2025, 8, 14 ), "mmm yyyy", "en-US" ), "Minutes", FORMAT ( DATE ( 2025, 8, 14 ) + TIME ( 9, 5, 0 ), "hh:mm mm nn" ) )
