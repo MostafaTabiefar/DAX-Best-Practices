@@ -1,0 +1,4 @@
+interface:
+  display_name: "DAX Patterns"
+  short_description: "Pick and adapt tested DAX measure patterns"
+  default_prompt: "Use $dax-patterns to fix this total while preserving the category rows; explain the filter context and checks."

@@ -133,3 +133,9 @@ If these patterns saved you time, please give the repository a ⭐ so other Powe
 ## License
 
 Released under the [MIT License](LICENSE).
+
+## Use with AI agents
+
+Use the repository skill [$dax-patterns](.agents/skills/dax-patterns/SKILL.md) from this checkout with ChatGPT/Codex tools. For a chat without filesystem access, attach the selected instructions and task files instead.
+
+See [AI usage and an example request](docs/using-with-ai.md) for setup, scope and validation limits.
