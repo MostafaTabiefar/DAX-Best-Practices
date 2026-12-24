@@ -130,6 +130,14 @@ Corrections, edge cases and new patterns are welcome.
 
 If these patterns saved you time, please give the repository a ⭐ so other Power BI developers can find it.
 
+## Install the agent skill
+
+```bash
+npx skills add MostafaTabiefar/DAX-Best-Practices
+```
+
+This adds the skill to Claude Code, Codex, Cursor, Gemini CLI or another agent through the open [skills CLI](https://skills.sh). The skill uses this repository's tools and docs, so also clone the repository (`git clone https://github.com/MostafaTabiefar/DAX-Best-Practices`) and open your agent in that folder.
+
 ## License
 
 Released under the [MIT License](LICENSE).
